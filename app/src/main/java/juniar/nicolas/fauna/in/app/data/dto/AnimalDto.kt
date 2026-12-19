@@ -1,0 +1,26 @@
+package juniar.nicolas.fauna.`in`.app.data.dto
+
+data class AnimalDto(
+    val id: String,
+    val commonName: String,
+    val scientificName: String,
+    val kingdom: String,
+    val phylum: String,
+    val animalClass: String,
+    val order: String,
+    val family: String,
+    val genus: String,
+    val species: String,
+    val conservationCode: String,
+    val habitat: String,
+    val diet: String,
+    val lifespan: String,
+    val averageWeight: String,
+    val region: String,
+    val isIndonesianEndemic: Boolean,
+    val summary: String,
+    val description: String,
+    val funFacts: List<String>,
+    val accentHex: Long,
+    val iconKey: String,
+)
