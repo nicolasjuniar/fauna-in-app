@@ -1,10 +1,5 @@
 package juniar.nicolas.fauna.`in`.app.presentation.components.sprite
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -12,19 +7,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import juniar.nicolas.fauna.`in`.app.domain.model.Animal
+import kotlinx.coroutines.delay
 import kotlin.math.floor
 
 object SpriteResolver {
@@ -241,41 +240,30 @@ fun AnimalSpriteBadge(
         SpriteResolver.resolvePalette(animal)
     }
 
-    // Gentle classic Pokédex 2-frame vertical idle bob (optional, used on Detail hero).
-    val bobOffsetFraction = if (animateIdle) {
-        val transition = rememberInfiniteTransition(label = "sprite_bob")
-        val value by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 650),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "bob_y",
-        )
-        if (value > 0.5f) -0.045f else 0.015f
-    } else {
-        0f
+    // Authentic Gen-3 Pokémon Emerald/FireRed PC Box stepped 2-frame vertical hop.
+    var hopUp by remember(animateIdle) { mutableStateOf(false) }
+    LaunchedEffect(animateIdle) {
+        if (animateIdle) {
+            while (true) {
+                delay(360)
+                hopUp = !hopUp
+            }
+        } else {
+            hopUp = false
+        }
     }
 
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(cornerRadius),
-        color = Color.Transparent,
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.24f)),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            accent.copy(alpha = 0.18f),
-                            accent.copy(alpha = 0.06f),
-                        ),
-                    ),
-                )
-                .padding((size * 0.08f).coerceAtLeast(3.dp)),
+                .background(accent.copy(alpha = 0.08f))
+                .padding((size * 0.12f).coerceAtLeast(4.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -285,19 +273,20 @@ fun AnimalSpriteBadge(
 
                 val drawWidth = matrix.width * pixelSize
                 val drawHeight = matrix.height * pixelSize
-                val offsetX = (this.size.width - drawWidth) / 2f
-                val offsetY = (this.size.height - drawHeight) / 2f + (this.size.height * bobOffsetFraction)
+                val offsetX = floor((this.size.width - drawWidth) / 2f)
+                val baseOffsetY = floor((this.size.height - drawHeight) / 2f)
+                val offsetY = if (hopUp) baseOffsetY - pixelSize else baseOffsetY
 
-                // Soft grounding shadow oval (classic Dex card touch)
+                // Simple crisp Gen-3 oval ground shadow under the box icon
                 drawOval(
                     color = palette.outline.copy(alpha = 0.14f),
                     topLeft = Offset(
-                        x = offsetX + drawWidth * 0.14f,
-                        y = (this.size.height - drawHeight) / 2f + drawHeight - pixelSize * 0.8f,
+                        x = offsetX + drawWidth * 0.16f,
+                        y = baseOffsetY + drawHeight - pixelSize * 0.55f,
                     ),
                     size = Size(
-                        width = drawWidth * 0.72f,
-                        height = pixelSize * 1.4f,
+                        width = drawWidth * 0.68f,
+                        height = pixelSize * 1.15f,
                     ),
                 )
 
