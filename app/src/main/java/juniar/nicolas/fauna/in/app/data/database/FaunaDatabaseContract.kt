@@ -2,7 +2,7 @@ package juniar.nicolas.fauna.`in`.app.data.database
 
 object FaunaDatabaseContract {
     const val DATABASE_NAME = "fauna_encyclopedia.db"
-    const val DATABASE_VERSION = 1
+    const val DATABASE_VERSION = 2
 
     object Animals {
         const val TABLE = "animals"

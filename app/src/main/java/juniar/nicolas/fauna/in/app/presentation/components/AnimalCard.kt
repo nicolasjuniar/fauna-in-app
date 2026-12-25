@@ -3,7 +3,6 @@ package juniar.nicolas.fauna.`in`.app.presentation.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,12 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import juniar.nicolas.fauna.`in`.app.domain.model.Animal
+import juniar.nicolas.fauna.`in`.app.presentation.components.sprite.AnimalSpriteBadge
 import juniar.nicolas.fauna.`in`.app.presentation.theme.ScientificNameStyle
 
 @Composable
@@ -41,8 +39,6 @@ fun AnimalCard(
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val accent = Color(animal.accentHex)
-
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -57,27 +53,12 @@ fun AnimalCard(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        Brush.linearGradient(
-                            colors = listOf(
-                                accent.copy(alpha = 0.22f),
-                                accent.copy(alpha = 0.08f),
-                            ),
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = animalIconFor(animal.iconKey),
-                    contentDescription = animal.commonName,
-                    tint = accent,
-                    modifier = Modifier.size(30.dp),
-                )
-            }
+            AnimalSpriteBadge(
+                animal = animal,
+                size = 64.dp,
+                cornerRadius = 14.dp,
+                modifier = Modifier.size(64.dp),
+            )
 
             Spacer(modifier = Modifier.width(12.dp))
 

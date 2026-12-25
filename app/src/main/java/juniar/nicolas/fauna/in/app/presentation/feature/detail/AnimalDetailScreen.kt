@@ -58,8 +58,8 @@ import juniar.nicolas.fauna.`in`.app.domain.model.TaxonomySelection
 import juniar.nicolas.fauna.`in`.app.presentation.components.ConservationBadge
 import juniar.nicolas.fauna.`in`.app.presentation.components.EmptyStateView
 import juniar.nicolas.fauna.`in`.app.presentation.components.TaxonomyRankChip
-import juniar.nicolas.fauna.`in`.app.presentation.components.animalIconFor
 import juniar.nicolas.fauna.`in`.app.presentation.components.conservationColor
+import juniar.nicolas.fauna.`in`.app.presentation.components.sprite.AnimalSpriteBadge
 import juniar.nicolas.fauna.`in`.app.presentation.theme.ScientificNameStyle
 
 @Composable
@@ -186,29 +186,13 @@ fun AnimalDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(84.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .background(MaterialTheme.colorScheme.surface)
-                            .padding(2.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(accent.copy(alpha = 0.16f)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = animalIconFor(animal.iconKey),
-                                contentDescription = animal.commonName,
-                                tint = accent,
-                                modifier = Modifier.size(42.dp),
-                            )
-                        }
-                    }
+                    AnimalSpriteBadge(
+                        animal = animal,
+                        size = 92.dp,
+                        cornerRadius = 22.dp,
+                        animateIdle = true,
+                        modifier = Modifier.size(92.dp),
+                    )
 
                     Column(
                         modifier = Modifier.weight(1f),
@@ -566,20 +550,12 @@ private fun RelatedSpeciesCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(accent.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = animalIconFor(animal.iconKey),
-                    contentDescription = null,
-                    tint = accent,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            AnimalSpriteBadge(
+                animal = animal,
+                size = 52.dp,
+                cornerRadius = 12.dp,
+                modifier = Modifier.size(52.dp),
+            )
             Text(
                 text = animal.commonName,
                 style = MaterialTheme.typography.titleSmall,

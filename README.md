@@ -20,7 +20,7 @@ app/src/main/java/juniar/nicolas/fauna/in/app/
 │   ├── database/
 │   │   ├── FaunaDatabaseContract.kt  # Normalized SQLite schema (animals, animal_fun_facts, bookmarks)
 │   │   ├── FaunaDatabaseHelper.kt    # SQLiteOpenHelper that auto-seeds on first launch
-│   │   └── seed/                     # Modular English seed files (131 species, 7 phyla, 24 classes)
+│   │   └── seed/                     # Modular English seed files (213 species, 9 phyla, 29 classes)
 │   ├── dto/                          # AnimalDto
 │   ├── mapper/                       # AnimalMapper (DTO -> Domain)
 │   ├── datasource/                   # SqliteFaunaLocalDataSource & SqliteBookmarkLocalDataSource
@@ -28,10 +28,10 @@ app/src/main/java/juniar/nicolas/fauna/in/app/
 └── presentation/
     ├── common/                       # ViewModelFactory helper
     ├── theme/                        # Natural-history palette & serif/sans typography (Light & Dark)
-    ├── components/                   # AnimalCard, ConservationBadge, TaxonomyBreadcrumbs, TaxonomyRankChip
+    ├── components/                   # AnimalCard, AnimalSpriteBadge (16x16 pixel art), ConservationBadge, TaxonomyBreadcrumbs
     ├── navigation/                   # FaunaDestination, BottomNavTab, FaunaApp (NavHost)
     └── feature/                      # Strict UDF (Contract + ViewModel + Screen)
-        ├── home/                     # Full species-first catalog (131 species) with quick class filters & sort
+        ├── home/                     # Full species-first catalog (213 species) with quick class filters & sort
         ├── taxonomy/                 # Interactive taxonomic tree browser with breadcrumbs
         ├── search/                   # Search across common/scientific names, taxa, regions & habitats
         ├── saved/                    # Persistent bookmarked collection with Undo snackbar
@@ -40,10 +40,14 @@ app/src/main/java/juniar/nicolas/fauna/in/app/
 
 ## Pre-Seeded SQLite Database
 
-On first launch, `FaunaDatabaseHelper` creates `fauna_encyclopedia.db` with foreign keys and indexes and seeds:
-- **`animals`** table with **131 species** spanning **7 Phyla** (`Chordata`, `Arthropoda`, `Mollusca`, `Cnidaria`, `Echinodermata`, `Porifera`, `Annelida`) and **24 Classes**
+On first launch, `FaunaDatabaseHelper` (`DATABASE_VERSION = 2`) creates `fauna_encyclopedia.db` with foreign keys and indexes and seeds:
+- **`animals`** table with **213 species** spanning **9 Phyla** (`Chordata`, `Arthropoda`, `Mollusca`, `Cnidaria`, `Echinodermata`, `Porifera`, `Annelida`, `Ctenophora`, `Platyhelminthes`), **29 Classes**, **100 Orders**, and **171 Families**
 - **`animal_fun_facts`** relational table linked to `animals(id)` (`ON DELETE CASCADE`)
-- **`bookmarks`** table pre-populated with 5 starter favorites (`Komodo Dragon`, `Snow Leopard`, `Blue Whale`, `Peacock Mantis Shrimp`, `Greater Blue-Ringed Octopus`) so every tab has rich content immediately on launch
+- **`bookmarks`** table pre-populated with 6 starter favorites so every tab has rich content immediately on launch
+
+## Pixel-Art Species Sprites
+
+Every species card and detail header renders a crisp **16×16 retro Pokémon-style pixel-art sprite** via Jetpack Compose `Canvas` (`AnimalSpriteBadge`), matching each species silhouette and custom color palette—with a gentle 2-frame idle bounce on the detail screen.
 
 ## Package Name Note
 

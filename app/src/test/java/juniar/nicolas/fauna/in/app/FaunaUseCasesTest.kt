@@ -71,19 +71,19 @@ class FaunaUseCasesTest {
         assertEquals(TaxonomyRank.ORDER, result.childRank)
         assertTrue(result.childNodes.any { it.name == "Passeriformes" })
         assertTrue(result.childNodes.any { it.name == "Psittaciformes" })
-        assertEquals(22, result.speciesInScope.size)
+        assertEquals(30, result.speciesInScope.size)
     }
 
     @Test
     fun `overview exposes populated stats featured endemic phyla and classes`() = runBlocking {
         val overview = getOverview().first()
 
-        assertTrue(overview.stats.totalSpecies >= 120)
-        assertEquals(7, overview.stats.totalPhyla)
-        assertTrue(overview.stats.totalClasses >= 20)
+        assertTrue(overview.stats.totalSpecies >= 200)
+        assertEquals(9, overview.stats.totalPhyla)
+        assertTrue(overview.stats.totalClasses >= 25)
         assertEquals(8, overview.featuredAnimals.size)
         assertTrue(overview.endemicSpotlight.isNotEmpty())
-        assertEquals(7, overview.phylumEntries.size)
-        assertTrue(overview.classEntries.size >= 20)
+        assertEquals(9, overview.phylumEntries.size)
+        assertTrue(overview.classEntries.size >= 25)
     }
 }

@@ -154,6 +154,8 @@ class FaunaRepositoryImpl(
             "Echinodermata" -> 0xFF7E4A6B
             "Porifera" -> 0xFF9C545E
             "Annelida" -> 0xFF8C4238
+            "Ctenophora" -> 0xFF3E9EB8
+            "Platyhelminthes" -> 0xFFB84C82
             else -> fallback
         }
         else -> fallback
@@ -168,6 +170,8 @@ class FaunaRepositoryImpl(
             "Echinodermata" to "Spiny-skinned marine invertebrates",
             "Porifera" to "Pore-bearing filter-feeding sponges",
             "Annelida" to "Segmented worms from reefs to ocean vents",
+            "Ctenophora" to "Bioluminescent rainbow comb jellies",
+            "Platyhelminthes" to "Delicate patterned marine flatworms",
         )
 
         val classSubtitles = mapOf(
@@ -194,7 +198,12 @@ class FaunaRepositoryImpl(
             "Echinoidea" to "Spiny spherical sea urchins",
             "Holothuroidea" to "Seafloor-cleaning sea cucumbers",
             "Demospongiae" to "Structural reef sponges",
+            "Hexactinellida" to "Deep-sea silica glass sponges",
             "Polychaeta" to "Bristled marine tube & reef worms",
+            "Diplopoda" to "Multi-legged forest millipedes",
+            "Crinoidea" to "Swimming & perched feather stars",
+            "Tentaculata" to "Rainbow-pulsing comb jellies",
+            "Rhabditophora" to "Ornate coral-reef flatworms",
         )
 
         val orderSubtitles = mapOf(
@@ -275,7 +284,29 @@ class FaunaRepositoryImpl(
             "Camarodonta" to "Regular sea urchins",
             "Holothuriida" to "Sea cucumbers",
             "Haplosclerida" to "Barrel & tube sponges",
+            "Lyssacinosida" to "Silica glass lattice sponges",
             "Sabellida" to "Feather & hydrothermal tube worms",
+            "Cingulata" to "Armored armadillos",
+            "Coraciiformes" to "Kingfishers & bee-eaters",
+            "Struthioniformes" to "Towering flightless ostriches",
+            "Charadriiformes" to "Seabirds, puffins & shorebirds",
+            "Acanthuriformes" to "Surgeonfishes & tangs",
+            "Scorpaeniformes" to "Lionfishes & scorpionfishes",
+            "Istiophoriformes" to "Swordfish, sailfish & barracudas",
+            "Lampriformes" to "Deep-sea oarfish & opahs",
+            "Anguilliformes" to "Moray & true eels",
+            "Rhinopristiformes" to "Sawfishes & guitarfishes",
+            "Orthoptera" to "Crickets, wētā & grasshoppers",
+            "Thelyphonida" to "Vinegaroons & whip scorpions",
+            "Isopoda" to "Giant & armored isopods",
+            "Sphaerotheriida" to "Giant pill millipedes",
+            "Vampyromorphida" to "Deep-sea vampire squids",
+            "Pteropoda" to "Swimming sea angels & butterflies",
+            "Littorinimorpha" to "Conches & giant tritons",
+            "Anthoathecata" to "Immortal & colonial hydroids",
+            "Comatulida" to "Feather stars",
+            "Lobata" to "Lobed bioluminescent comb jellies",
+            "Polycladida" to "Colorful marine flatworms",
         )
     }
 }
