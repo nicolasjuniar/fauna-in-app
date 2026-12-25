@@ -9,9 +9,11 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -21,6 +23,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import juniar.nicolas.fauna.`in`.app.di.AppContainer
+import juniar.nicolas.fauna.`in`.app.domain.model.AppLanguage
 import juniar.nicolas.fauna.`in`.app.domain.model.TaxonomyRank
 import juniar.nicolas.fauna.`in`.app.domain.model.TaxonomySelection
 import juniar.nicolas.fauna.`in`.app.presentation.common.viewModelFactory
@@ -28,28 +31,75 @@ import juniar.nicolas.fauna.`in`.app.presentation.feature.detail.AnimalDetailRou
 import juniar.nicolas.fauna.`in`.app.presentation.feature.detail.AnimalDetailViewModel
 import juniar.nicolas.fauna.`in`.app.presentation.feature.home.HomeRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.home.HomeViewModel
+import juniar.nicolas.fauna.`in`.app.presentation.feature.onboarding.LanguageOnboardingRoute
+import juniar.nicolas.fauna.`in`.app.presentation.feature.onboarding.LanguageOnboardingViewModel
 import juniar.nicolas.fauna.`in`.app.presentation.feature.saved.SavedRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.saved.SavedViewModel
 import juniar.nicolas.fauna.`in`.app.presentation.feature.search.SearchRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.search.SearchViewModel
+import juniar.nicolas.fauna.`in`.app.presentation.feature.settings.SettingsRoute
+import juniar.nicolas.fauna.`in`.app.presentation.feature.settings.SettingsViewModel
 import juniar.nicolas.fauna.`in`.app.presentation.feature.stats.StatsRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.stats.StatsViewModel
 import juniar.nicolas.fauna.`in`.app.presentation.feature.taxonomy.TaxonomyRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.taxonomy.TaxonomyUiEvent
 import juniar.nicolas.fauna.`in`.app.presentation.feature.taxonomy.TaxonomyViewModel
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.stringsFor
 
 @Composable
 fun FaunaApp(
     appContainer: AppContainer,
     modifier: Modifier = Modifier,
 ) {
+    val language by appContainer.manageLanguageUseCase
+        .observeLanguage()
+        .collectAsStateWithLifecycle(initialValue = AppLanguage.ENGLISH)
+    val hasSelectedLanguage by appContainer.manageLanguageUseCase
+        .observeHasSelectedLanguage()
+        .collectAsStateWithLifecycle(initialValue = null)
+
+    val strings = remember(language) { stringsFor(language) }
+
+    CompositionLocalProvider(LocalFaunaStrings provides strings) {
+        when (hasSelectedLanguage) {
+            null -> Unit
+            false -> {
+                val onboardingViewModel: LanguageOnboardingViewModel = viewModel(
+                    factory = remember(appContainer) {
+                        viewModelFactory {
+                            LanguageOnboardingViewModel(
+                                manageLanguageUseCase = appContainer.manageLanguageUseCase,
+                            )
+                        }
+                    },
+                )
+                LanguageOnboardingRoute(
+                    viewModel = onboardingViewModel,
+                    onCompleted = {},
+                )
+            }
+            true -> FaunaMainContent(
+                appContainer = appContainer,
+                modifier = modifier,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FaunaMainContent(
+    appContainer: AppContainer,
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val strings = LocalFaunaStrings.current
 
     val showBottomBar = BottomNavTab.entries.any { it.route == currentRoute }
 
-    // Shared TaxonomyViewModel scoped to the app host so jumps from Home/Detail preserve & update the tree cleanly.
+    // Shared TaxonomyViewModel scoped to the app host so jumps from Home/Detail/Stats preserve & update the tree cleanly.
     val taxonomyViewModel: TaxonomyViewModel = viewModel(
         factory = remember(appContainer) {
             viewModelFactory {
@@ -83,19 +133,21 @@ fun FaunaApp(
                 ) {
                     BottomNavTab.entries.forEach { tab ->
                         val selected = currentRoute == tab.route
+                        val tabLabel = tab.label(strings)
                         NavigationBarItem(
                             selected = selected,
                             onClick = { navigateToTab(tab.route) },
                             icon = {
                                 Icon(
                                     imageVector = tab.icon,
-                                    contentDescription = tab.label,
+                                    contentDescription = tabLabel,
                                 )
                             },
                             label = {
                                 Text(
-                                    text = tab.label,
+                                    text = tabLabel,
                                     style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
                                 )
                             },
                             colors = NavigationBarItemDefaults.colors(
@@ -147,6 +199,9 @@ fun FaunaApp(
                         navigateToTab(FaunaDestination.Taxonomy.route)
                     },
                     onNavigateToSearch = { navigateToTab(FaunaDestination.Search.route) },
+                    onNavigateToSettings = {
+                        navController.navigate(FaunaDestination.Settings.route)
+                    },
                 )
             }
 
@@ -226,6 +281,24 @@ fun FaunaApp(
                         taxonomyViewModel.onEvent(TaxonomyUiEvent.OnJumpToPath(path))
                         navigateToTab(FaunaDestination.Taxonomy.route)
                     },
+                )
+            }
+
+            composable(FaunaDestination.Settings.route) {
+                val settingsViewModel: SettingsViewModel = viewModel(
+                    factory = remember(appContainer) {
+                        viewModelFactory {
+                            SettingsViewModel(
+                                manageLanguageUseCase = appContainer.manageLanguageUseCase,
+                                getEncyclopediaInsightsUseCase = appContainer.getEncyclopediaInsightsUseCase,
+                                markSpeciesDiscoveredUseCase = appContainer.markSpeciesDiscoveredUseCase,
+                            )
+                        }
+                    },
+                )
+                SettingsRoute(
+                    viewModel = settingsViewModel,
+                    onNavigateBack = { navController.popBackStack() },
                 )
             }
 

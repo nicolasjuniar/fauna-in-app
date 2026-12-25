@@ -23,7 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.AccountTree
-import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import juniar.nicolas.fauna.`in`.app.domain.model.AnimalSortOrder
 import juniar.nicolas.fauna.`in`.app.presentation.components.AnimalCard
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 
 @Composable
 fun HomeRoute(
@@ -54,6 +55,7 @@ fun HomeRoute(
     onNavigateToDetail: (String) -> Unit,
     onNavigateToTaxonomy: (phylum: String?, animalClass: String?) -> Unit,
     onNavigateToSearch: () -> Unit,
+    onNavigateToSettings: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -63,6 +65,7 @@ fun HomeRoute(
                 is HomeUiEffect.NavigateToDetail -> onNavigateToDetail(effect.animalId)
                 is HomeUiEffect.NavigateToTaxonomy -> onNavigateToTaxonomy(effect.phylum, effect.animalClass)
                 HomeUiEffect.NavigateToSearch -> onNavigateToSearch()
+                HomeUiEffect.NavigateToSettings -> onNavigateToSettings()
             }
         }
     }
@@ -80,6 +83,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     var showSortMenu by remember { mutableStateOf(false) }
+    val strings = LocalFaunaStrings.current
 
     Column(
         modifier = modifier
@@ -101,7 +105,7 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = "${uiState.totalSpeciesCount} species · Browse all or filter by taxonomy",
+                    text = strings.homeSubtitle(uiState.totalSpeciesCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -120,12 +124,12 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.AccountTree,
-                        contentDescription = "Open taxonomy tree",
+                        contentDescription = strings.homeTaxonomyButton,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(16.dp),
                     )
                     Text(
-                        text = "Taxonomy",
+                        text = strings.homeTaxonomyButton,
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -133,15 +137,15 @@ fun HomeScreen(
             }
 
             IconButton(
-                onClick = { onEvent(HomeUiEvent.OnSearchClick) },
+                onClick = { onEvent(HomeUiEvent.OnSettingsClick) },
                 modifier = Modifier
                     .size(38.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Search,
-                    contentDescription = "Search species",
+                    imageVector = Icons.Rounded.Settings,
+                    contentDescription = strings.homeOpenSettings,
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(20.dp),
                 )
@@ -160,7 +164,7 @@ fun HomeScreen(
             FilterChip(
                 selected = uiState.selectedClass == null,
                 onClick = { onEvent(HomeUiEvent.OnClassFilterClick(null)) },
-                label = { Text("All (${uiState.totalSpeciesCount})") },
+                label = { Text("${strings.all} (${uiState.totalSpeciesCount})") },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary,
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
@@ -186,9 +190,9 @@ fun HomeScreen(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (uiState.selectedClass == null) {
-                        "Showing ${uiState.species.size} species"
+                        strings.homeShowingSpecies(uiState.species.size)
                     } else {
-                        "${uiState.species.size} in ${uiState.selectedClass}"
+                        strings.homeCountInClass(uiState.species.size, uiState.selectedClass)
                     },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -203,7 +207,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = "Explore ${uiState.selectedClass} in Taxonomy Tree",
+                            text = strings.homeExploreClassInTree(uiState.selectedClass),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -231,12 +235,12 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.Sort,
-                        contentDescription = "Sort species",
+                        contentDescription = strings.sort,
                         modifier = Modifier.size(16.dp),
                         tint = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = uiState.sortOrder.label,
+                        text = strings.sortLabel(uiState.sortOrder),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -247,7 +251,7 @@ fun HomeScreen(
                 ) {
                     AnimalSortOrder.entries.forEach { order ->
                         DropdownMenuItem(
-                            text = { Text(order.label) },
+                            text = { Text(strings.sortLabel(order)) },
                             onClick = {
                                 onEvent(HomeUiEvent.OnSortOrderChange(order))
                                 showSortMenu = false

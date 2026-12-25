@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import juniar.nicolas.fauna.`in`.app.presentation.components.AnimalCard
 import juniar.nicolas.fauna.`in`.app.presentation.components.EmptyStateView
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 
 @Composable
 fun SavedRoute(
@@ -38,16 +39,17 @@ fun SavedRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val strings = LocalFaunaStrings.current
 
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, strings) {
         viewModel.uiEffect.collect { effect ->
             when (effect) {
                 is SavedUiEffect.NavigateToDetail -> onNavigateToDetail(effect.animalId)
                 SavedUiEffect.NavigateToTaxonomy -> onNavigateToTaxonomy()
                 is SavedUiEffect.ShowUndoRemoveSnackbar -> {
                     val result = snackbarHostState.showSnackbar(
-                        message = "${effect.commonName} removed from saved",
-                        actionLabel = "Undo",
+                        message = strings.savedRemovedMessage(effect.commonName),
+                        actionLabel = strings.savedUndo,
                         duration = SnackbarDuration.Short,
                     )
                     if (result == SnackbarResult.ActionPerformed) {
@@ -72,6 +74,7 @@ fun SavedScreen(
     onEvent: (SavedUiEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val strings = LocalFaunaStrings.current
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -89,12 +92,12 @@ fun SavedScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
                 Text(
-                    text = "Saved Collection",
+                    text = strings.savedTitle,
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = "${uiState.savedAnimals.size} species in your field notebook",
+                    text = strings.savedSubtitle(uiState.savedAnimals.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -109,9 +112,9 @@ fun SavedScreen(
                     item {
                         EmptyStateView(
                             icon = Icons.Rounded.BookmarkBorder,
-                            title = "No saved species yet",
-                            message = "Tap the bookmark icon on any species card or detail page to save it here.",
-                            actionLabel = "Explore Taxonomy",
+                            title = strings.savedEmptyTitle,
+                            message = strings.savedEmptyMessage,
+                            actionLabel = strings.savedExploreAction,
                             onActionClick = { onEvent(SavedUiEvent.OnExploreClick) },
                         )
                     }

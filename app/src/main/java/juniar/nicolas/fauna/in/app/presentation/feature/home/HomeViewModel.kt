@@ -104,6 +104,7 @@ class HomeViewModel(
                 )
             }
             HomeUiEvent.OnSearchClick -> emitEffect(HomeUiEffect.NavigateToSearch)
+            HomeUiEvent.OnSettingsClick -> emitEffect(HomeUiEffect.NavigateToSettings)
         }
     }
 

@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import juniar.nicolas.fauna.`in`.app.domain.model.ConservationStatus
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 
 @Composable
 fun ConservationBadge(
@@ -25,6 +26,7 @@ fun ConservationBadge(
     compact: Boolean = false,
 ) {
     val accent = conservationColor(status)
+    val strings = LocalFaunaStrings.current
 
     Row(
         modifier = modifier
@@ -44,7 +46,7 @@ fun ConservationBadge(
                 .background(accent),
         )
         Text(
-            text = if (compact) status.code else "${status.code} · ${status.label}",
+            text = if (compact) status.code else "${status.code} · ${strings.statusLabel(status)}",
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
             color = accent,
             maxLines = 1,

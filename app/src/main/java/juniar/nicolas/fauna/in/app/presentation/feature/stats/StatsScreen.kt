@@ -43,6 +43,7 @@ import juniar.nicolas.fauna.`in`.app.domain.model.EncyclopediaInsights
 import juniar.nicolas.fauna.`in`.app.domain.model.TaxonProgressItem
 import juniar.nicolas.fauna.`in`.app.presentation.components.ConservationBadge
 import juniar.nicolas.fauna.`in`.app.presentation.components.conservationColor
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 
 @Composable
 fun StatsRoute(
@@ -75,24 +76,21 @@ fun StatsScreen(
     modifier: Modifier = Modifier,
 ) {
     val insights = uiState.insights
+    val strings = LocalFaunaStrings.current
 
     if (uiState.showResetConfirmDialog) {
         AlertDialog(
             onDismissRequest = { onEvent(StatsUiEvent.OnDismissResetDialog) },
-            title = { Text("Reset Reading Progress?") },
-            text = {
-                Text(
-                    "This clears your explored species progress. Your saved bookmarks will remain untouched.",
-                )
-            },
+            title = { Text(strings.statsResetDialogTitle) },
+            text = { Text(strings.statsResetDialogMessage) },
             confirmButton = {
                 TextButton(onClick = { onEvent(StatsUiEvent.OnConfirmResetProgress) }) {
-                    Text("Reset", color = MaterialTheme.colorScheme.error)
+                    Text(strings.reset, color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { onEvent(StatsUiEvent.OnDismissResetDialog) }) {
-                    Text("Cancel")
+                    Text(strings.cancel)
                 }
             },
         )
@@ -108,12 +106,12 @@ fun StatsScreen(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Stats & Progress",
+                    text = strings.statsTitle,
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = "Track your reading progress and explore biodiversity insights",
+                    text = strings.statsSubtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -134,8 +132,8 @@ fun StatsScreen(
 
             item {
                 StatsSectionCard(
-                    title = "IUCN Conservation Status",
-                    subtitle = "${insights.threatenedCount} of ${insights.totalSpecies} species face elevated extinction risk",
+                    title = strings.statsIucnTitle,
+                    subtitle = strings.statsIucnSubtitle(insights.threatenedCount, insights.totalSpecies),
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         insights.conservationBreakdown.forEach { item ->
@@ -147,8 +145,8 @@ fun StatsScreen(
 
             item {
                 StatsSectionCard(
-                    title = "Progress by Phylum",
-                    subtitle = "Tap any phylum to explore it inside the Taxonomy Tree",
+                    title = strings.statsPhylumProgressTitle,
+                    subtitle = strings.statsPhylumProgressSubtitle,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         insights.phylumProgress.forEach { taxon ->
@@ -163,8 +161,8 @@ fun StatsScreen(
 
             item {
                 StatsSectionCard(
-                    title = "Largest Classes",
-                    subtitle = "Reading progress across top taxonomic classes",
+                    title = strings.statsLargestClassesTitle,
+                    subtitle = strings.statsLargestClassesSubtitle,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         insights.topClassProgress.forEach { taxon ->
@@ -189,6 +187,7 @@ private fun ProgressHeroCard(
     insights: EncyclopediaInsights,
     onResetClick: () -> Unit,
 ) {
+    val strings = LocalFaunaStrings.current
     val animatedProgress by animateFloatAsState(
         targetValue = insights.completionFraction,
         animationSpec = tween(durationMillis = 450),
@@ -210,7 +209,7 @@ private fun ProgressHeroCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "EXPLORATION PROGRESS",
+                    text = strings.statsProgressOverline,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                 )
@@ -225,12 +224,12 @@ private fun ProgressHeroCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.RestartAlt,
-                            contentDescription = "Reset progress",
+                            contentDescription = strings.reset,
                             tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = "Reset",
+                            text = strings.reset,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f),
                         )
@@ -272,7 +271,7 @@ private fun ProgressHeroCard(
             }
 
             Text(
-                text = "Open any species profile to record it as read. Endemics read: ${insights.endemicDiscoveredCount}/${insights.endemicTotalCount}.",
+                text = strings.statsProgressHint(insights.endemicDiscoveredCount, insights.endemicTotalCount),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.86f),
             )
@@ -282,22 +281,23 @@ private fun ProgressHeroCard(
 
 @Composable
 private fun SummaryMetricsGrid(insights: EncyclopediaInsights) {
+    val strings = LocalFaunaStrings.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            MetricTile(value = insights.totalPhyla.toString(), label = "Phyla", modifier = Modifier.weight(1f))
-            MetricTile(value = insights.totalClasses.toString(), label = "Classes", modifier = Modifier.weight(1f))
-            MetricTile(value = insights.totalOrders.toString(), label = "Orders", modifier = Modifier.weight(1f))
+            MetricTile(value = insights.totalPhyla.toString(), label = strings.statsPhylaLabel, modifier = Modifier.weight(1f))
+            MetricTile(value = insights.totalClasses.toString(), label = strings.statsClassesLabel, modifier = Modifier.weight(1f))
+            MetricTile(value = insights.totalOrders.toString(), label = strings.statsOrdersLabel, modifier = Modifier.weight(1f))
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            MetricTile(value = insights.totalFamilies.toString(), label = "Families", modifier = Modifier.weight(1f))
-            MetricTile(value = insights.endemicTotalCount.toString(), label = "ID Endemics", modifier = Modifier.weight(1f))
-            MetricTile(value = insights.bookmarkedCount.toString(), label = "Saved", modifier = Modifier.weight(1f))
+            MetricTile(value = insights.totalFamilies.toString(), label = strings.statsFamiliesLabel, modifier = Modifier.weight(1f))
+            MetricTile(value = insights.endemicTotalCount.toString(), label = strings.statsEndemicsLabel, modifier = Modifier.weight(1f))
+            MetricTile(value = insights.bookmarkedCount.toString(), label = strings.statsSavedLabel, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -409,6 +409,7 @@ private fun TaxonProgressRow(
     onClick: () -> Unit,
 ) {
     val accent = Color(item.accentHex)
+    val strings = LocalFaunaStrings.current
 
     Column(
         modifier = Modifier
@@ -441,7 +442,7 @@ private fun TaxonProgressRow(
                 )
             }
             Text(
-                text = "${item.discoveredCount}/${item.totalCount} read",
+                text = strings.statsReadFraction(item.discoveredCount, item.totalCount),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                 color = accent,
             )

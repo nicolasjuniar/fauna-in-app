@@ -36,6 +36,8 @@ app/src/main/java/juniar/nicolas/fauna/in/app/
         ├── search/                   # Search across common/scientific names, taxa, regions & habitats
         ├── saved/                    # Persistent bookmarked collection with Undo snackbar
         ├── stats/                    # Reading progress, IUCN breakdown & phylum insights
+        ├── settings/                 # Language switcher (EN / ID), data summary & progress reset
+        ├── onboarding/               # First-launch language picker (English / Bahasa Indonesia)
         └── detail/                   # Full profile + interactive 7-rank taxonomic classification table
 ```
 

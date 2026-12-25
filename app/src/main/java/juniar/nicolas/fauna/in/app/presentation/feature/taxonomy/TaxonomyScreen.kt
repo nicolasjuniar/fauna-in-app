@@ -47,6 +47,7 @@ import juniar.nicolas.fauna.`in`.app.presentation.components.EmptyStateView
 import juniar.nicolas.fauna.`in`.app.presentation.components.TaxonomyBreadcrumbs
 import juniar.nicolas.fauna.`in`.app.presentation.components.TaxonomyRankChip
 import juniar.nicolas.fauna.`in`.app.presentation.components.animalIconFor
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 
 @Composable
 fun TaxonomyRoute(
@@ -81,6 +82,7 @@ fun TaxonomyScreen(
 ) {
     val current = uiState.currentSelection
     val nextRank = uiState.childRank
+    val strings = LocalFaunaStrings.current
 
     Column(
         modifier = modifier
@@ -104,7 +106,7 @@ fun TaxonomyScreen(
                     IconButton(onClick = { onEvent(TaxonomyUiEvent.OnNavigateUp) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Up one rank",
+                            contentDescription = strings.taxonomyUpOneRank,
                         )
                     }
                 } else {
@@ -112,12 +114,16 @@ fun TaxonomyScreen(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Taxonomy Tree",
+                        text = strings.taxonomyTitle,
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = "${current.rank.displayLabel}: ${current.name} · ${uiState.speciesInScope.size} species",
+                        text = strings.taxonomySubtitle(
+                            strings.rankLabel(current.rank),
+                            current.name,
+                            uiState.speciesInScope.size,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -126,7 +132,7 @@ fun TaxonomyScreen(
                     IconButton(onClick = { onEvent(TaxonomyUiEvent.OnResetToRoot) }) {
                         Icon(
                             imageVector = Icons.Rounded.RestartAlt,
-                            contentDescription = "Reset to Animalia",
+                            contentDescription = strings.taxonomyResetRoot,
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
@@ -150,14 +156,14 @@ fun TaxonomyScreen(
                         selected = !uiState.showSpeciesList,
                         onClick = { onEvent(TaxonomyUiEvent.OnToggleSpeciesView(false)) },
                         label = {
-                            Text("${nextRank.displayLabel} (${uiState.childNodes.size})")
+                            Text("${strings.rankLabel(nextRank)} (${uiState.childNodes.size})")
                         },
                     )
                     FilterChip(
                         selected = uiState.showSpeciesList,
                         onClick = { onEvent(TaxonomyUiEvent.OnToggleSpeciesView(true)) },
                         label = {
-                            Text("All Species (${uiState.speciesInScope.size})")
+                            Text(strings.taxonomyAllSpecies(uiState.speciesInScope.size))
                         },
                     )
                 }
@@ -183,7 +189,7 @@ fun TaxonomyScreen(
                             TaxonomyRankChip(rank = nextRank)
                         }
                         Text(
-                            text = "Select a branch to drill deeper",
+                            text = strings.taxonomyDrillHint,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -208,9 +214,9 @@ fun TaxonomyScreen(
                 item {
                     EmptyStateView(
                         icon = Icons.Rounded.AccountTree,
-                        title = "No records found",
-                        message = "No species were found under this taxonomic branch.",
-                        actionLabel = "Back to Animalia",
+                        title = strings.taxonomyEmptyTitle,
+                        message = strings.taxonomyEmptyMessage,
+                        actionLabel = strings.taxonomyBackToRoot,
                         onActionClick = { onEvent(TaxonomyUiEvent.OnResetToRoot) },
                     )
                 }
@@ -226,7 +232,8 @@ private fun TaxonomyNodeCard(
     onClick: () -> Unit,
 ) {
     val accent = Color(node.accentHex)
-    val childLabel = node.rank.nextRank()?.displayLabel?.lowercase()
+    val strings = LocalFaunaStrings.current
+    val childLabel = node.rank.nextRank()?.let { strings.rankLabel(it).lowercase() }
 
     Surface(
         onClick = onClick,
@@ -277,7 +284,7 @@ private fun TaxonomyNodeCard(
                 }
 
                 Text(
-                    text = node.subtitle,
+                    text = strings.localizedTaxonSubtitle(node.rank, node.name, node.subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -285,7 +292,7 @@ private fun TaxonomyNodeCard(
                 )
 
                 val metaText = buildString {
-                    append("${node.speciesCount} species")
+                    append(strings.taxonomySpeciesCount(node.speciesCount))
                     if (node.childGroupCount > 0 && childLabel != null) {
                         append(" · ${node.childGroupCount} $childLabel")
                     }
@@ -304,7 +311,7 @@ private fun TaxonomyNodeCard(
 
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
-                contentDescription = "Open ${node.name}",
+                contentDescription = strings.taxonomyOpenNode(node.name),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

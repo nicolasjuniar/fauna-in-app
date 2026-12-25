@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import juniar.nicolas.fauna.`in`.app.domain.model.TaxonomyRank
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 
 @Composable
 fun TaxonomyRankChip(
@@ -18,8 +19,9 @@ fun TaxonomyRankChip(
     modifier: Modifier = Modifier,
 ) {
     val color = rankAccentColor(rank)
+    val strings = LocalFaunaStrings.current
     Text(
-        text = rank.displayLabel.uppercase(),
+        text = strings.rankLabel(rank).uppercase(),
         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
         color = color,
         modifier = modifier

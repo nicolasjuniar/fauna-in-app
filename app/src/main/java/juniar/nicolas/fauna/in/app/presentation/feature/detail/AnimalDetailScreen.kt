@@ -60,6 +60,7 @@ import juniar.nicolas.fauna.`in`.app.presentation.components.EmptyStateView
 import juniar.nicolas.fauna.`in`.app.presentation.components.TaxonomyRankChip
 import juniar.nicolas.fauna.`in`.app.presentation.components.conservationColor
 import juniar.nicolas.fauna.`in`.app.presentation.components.sprite.AnimalSpriteBadge
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 import juniar.nicolas.fauna.`in`.app.presentation.theme.ScientificNameStyle
 
 @Composable
@@ -94,6 +95,7 @@ fun AnimalDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val animal = uiState.animal
+    val strings = LocalFaunaStrings.current
 
     if (animal == null) {
         if (!uiState.isLoading) {
@@ -105,9 +107,9 @@ fun AnimalDetailScreen(
             ) {
                 EmptyStateView(
                     icon = Icons.Rounded.SearchOff,
-                    title = "Species not found",
-                    message = "The selected species record is unavailable.",
-                    actionLabel = "Go Back",
+                    title = strings.detailNotFoundTitle,
+                    message = strings.detailNotFoundMessage,
+                    actionLabel = strings.back,
                     onActionClick = { onEvent(AnimalDetailUiEvent.OnBackClick) },
                 )
             }
@@ -154,7 +156,7 @@ fun AnimalDetailScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = strings.back,
                         )
                     }
 
@@ -170,7 +172,7 @@ fun AnimalDetailScreen(
                             } else {
                                 Icons.Rounded.BookmarkBorder
                             },
-                            contentDescription = if (uiState.isBookmarked) "Remove bookmark" else "Save species",
+                            contentDescription = if (uiState.isBookmarked) strings.removeBookmark else strings.saveSpecies,
                             tint = if (uiState.isBookmarked) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -205,7 +207,7 @@ fun AnimalDetailScreen(
                             ConservationBadge(status = animal.conservationStatus)
                             if (animal.isIndonesianEndemic) {
                                 Text(
-                                    text = "Endemic ID",
+                                    text = strings.endemicIdBadge,
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.tertiary,
                                     modifier = Modifier
@@ -245,8 +247,8 @@ fun AnimalDetailScreen(
         // 7-tier Taxonomic Classification Table
         item {
             SectionCard(
-                title = "Taxonomic Classification",
-                subtitle = "Tap any rank to jump directly into the taxonomy tree",
+                title = strings.detailClassificationTitle,
+                subtitle = strings.detailClassificationSubtitle,
             ) {
                 val pairs = animal.taxonomy.asPairs()
                 pairs.forEachIndexed { index, (rank, value) ->
@@ -279,7 +281,7 @@ fun AnimalDetailScreen(
                         )
                         Icon(
                             imageVector = Icons.Rounded.ChevronRight,
-                            contentDescription = "Explore $value",
+                            contentDescription = strings.detailExploreTaxon(value),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             modifier = Modifier.size(18.dp),
                         )
@@ -294,8 +296,8 @@ fun AnimalDetailScreen(
         // Biological Profile Grid
         item {
             SectionCard(
-                title = "Biological Profile & Habitat",
-                subtitle = "Core ecological overview of this species",
+                title = strings.detailProfileTitle,
+                subtitle = strings.detailProfileSubtitle,
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -304,14 +306,14 @@ fun AnimalDetailScreen(
                     ) {
                         InfoTile(
                             icon = Icons.Rounded.LocationOn,
-                            label = "Distribution",
+                            label = strings.detailDistribution,
                             value = animal.region,
                             accent = accent,
                             modifier = Modifier.weight(1f),
                         )
                         InfoTile(
                             icon = Icons.Rounded.Forest,
-                            label = "Habitat",
+                            label = strings.detailHabitat,
                             value = animal.habitat,
                             accent = accent,
                             modifier = Modifier.weight(1f),
@@ -323,14 +325,14 @@ fun AnimalDetailScreen(
                     ) {
                         InfoTile(
                             icon = Icons.Rounded.Restaurant,
-                            label = "Diet",
+                            label = strings.detailDiet,
                             value = animal.diet,
                             accent = accent,
                             modifier = Modifier.weight(1f),
                         )
                         InfoTile(
                             icon = Icons.Rounded.Scale,
-                            label = "Average Weight",
+                            label = strings.detailAverageWeight,
                             value = animal.averageWeight,
                             accent = accent,
                             modifier = Modifier.weight(1f),
@@ -338,7 +340,7 @@ fun AnimalDetailScreen(
                     }
                     InfoTile(
                         icon = Icons.Rounded.Schedule,
-                        label = "Lifespan",
+                        label = strings.detailLifespan,
                         value = animal.lifespan,
                         accent = accent,
                         modifier = Modifier.fillMaxWidth(),
@@ -368,13 +370,13 @@ fun AnimalDetailScreen(
                     ) {
                         ConservationBadge(status = animal.conservationStatus)
                         Text(
-                            text = "IUCN Status",
+                            text = strings.detailIucnStatus,
                             style = MaterialTheme.typography.labelMedium,
                             color = statusAccent,
                         )
                     }
                     Text(
-                        text = animal.conservationStatus.description,
+                        text = strings.statusDescription(animal.conservationStatus),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -384,7 +386,7 @@ fun AnimalDetailScreen(
 
         // Full Description
         item {
-            SectionCard(title = "Description") {
+            SectionCard(title = strings.detailDescriptionTitle) {
                 Text(
                     text = animal.description,
                     style = MaterialTheme.typography.bodyLarge,
@@ -396,7 +398,7 @@ fun AnimalDetailScreen(
         // Fun Facts
         if (animal.funFacts.isNotEmpty()) {
             item {
-                SectionCard(title = "Fun Facts") {
+                SectionCard(title = strings.detailFunFactsTitle) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         animal.funFacts.forEach { fact ->
                             Row(
@@ -430,12 +432,12 @@ fun AnimalDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                         Text(
-                            text = "Closest Taxonomic Relatives",
+                            text = strings.detailRelatedTitle,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                         Text(
-                            text = "Species sharing the same family, order, class, or phylum",
+                            text = strings.detailRelatedSubtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

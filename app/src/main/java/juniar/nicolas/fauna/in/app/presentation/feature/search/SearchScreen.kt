@@ -47,6 +47,7 @@ import juniar.nicolas.fauna.`in`.app.domain.model.AnimalSortOrder
 import juniar.nicolas.fauna.`in`.app.domain.model.ConservationStatus
 import juniar.nicolas.fauna.`in`.app.presentation.components.AnimalCard
 import juniar.nicolas.fauna.`in`.app.presentation.components.EmptyStateView
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 
 @Composable
 fun SearchRoute(
@@ -76,6 +77,7 @@ fun SearchScreen(
     modifier: Modifier = Modifier,
 ) {
     var showSortMenu by remember { mutableStateOf(false) }
+    val strings = LocalFaunaStrings.current
 
     Column(
         modifier = modifier
@@ -88,13 +90,13 @@ fun SearchScreen(
                 .padding(top = 14.dp, bottom = 6.dp),
         ) {
             Text(
-                text = "Search & Filter Fauna",
+                text = strings.searchTitle,
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             Text(
-                text = "Common name, scientific name, family, order, or habitat",
+                text = strings.searchSubtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -108,14 +110,14 @@ fun SearchScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                placeholder = { Text("Try: Panthera, Felidae, Coral, Deep sea...") },
+                placeholder = { Text(strings.searchPlaceholder) },
                 leadingIcon = {
                     Icon(imageVector = Icons.Rounded.Search, contentDescription = null)
                 },
                 trailingIcon = {
                     if (uiState.query.isNotEmpty()) {
                         IconButton(onClick = { onEvent(SearchUiEvent.OnQueryChange("")) }) {
-                            Icon(imageVector = Icons.Rounded.Close, contentDescription = "Clear")
+                            Icon(imageVector = Icons.Rounded.Close, contentDescription = strings.clear)
                         }
                     }
                 },
@@ -141,7 +143,7 @@ fun SearchScreen(
                 FilterChip(
                     selected = uiState.onlyEndemic,
                     onClick = { onEvent(SearchUiEvent.OnEndemicToggle(!uiState.onlyEndemic)) },
-                    label = { Text("Indonesian Endemic") },
+                    label = { Text(strings.endemicIdFull) },
                 )
                 uiState.availableClasses.forEach { className ->
                     FilterChip(
@@ -168,7 +170,7 @@ fun SearchScreen(
                     FilterChip(
                         selected = uiState.selectedStatus == status,
                         onClick = { onEvent(SearchUiEvent.OnStatusSelected(status)) },
-                        label = { Text("${status.code} · ${status.label}") },
+                        label = { Text("${status.code} · ${strings.statusLabel(status)}") },
                     )
                 }
             }
@@ -186,7 +188,7 @@ fun SearchScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
-                        text = "${uiState.results.size} species found",
+                        text = strings.searchResultCount(uiState.results.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -195,7 +197,7 @@ fun SearchScreen(
                             onClick = { onEvent(SearchUiEvent.OnResetFilters) },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                         ) {
-                            Text("Reset", style = MaterialTheme.typography.labelMedium)
+                            Text(strings.reset, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
@@ -214,12 +216,12 @@ fun SearchScreen(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Sort,
-                            contentDescription = "Sort",
+                            contentDescription = strings.sort,
                             modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                         Text(
-                            text = uiState.sortOrder.label,
+                            text = strings.sortLabel(uiState.sortOrder),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -230,7 +232,7 @@ fun SearchScreen(
                     ) {
                         AnimalSortOrder.entries.forEach { order ->
                             DropdownMenuItem(
-                                text = { Text(order.label) },
+                                text = { Text(strings.sortLabel(order)) },
                                 onClick = {
                                     onEvent(SearchUiEvent.OnSortOrderChange(order))
                                     showSortMenu = false
@@ -251,9 +253,9 @@ fun SearchScreen(
                 item {
                     EmptyStateView(
                         icon = Icons.Rounded.Search,
-                        title = "No matching species",
-                        message = "Try a different keyword or adjust the class and conservation status filters.",
-                        actionLabel = "Reset All Filters",
+                        title = strings.searchEmptyTitle,
+                        message = strings.searchEmptyMessage,
+                        actionLabel = strings.searchResetAll,
                         onActionClick = { onEvent(SearchUiEvent.OnResetFilters) },
                     )
                 }

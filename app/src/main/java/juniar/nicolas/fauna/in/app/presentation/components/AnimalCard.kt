@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import juniar.nicolas.fauna.`in`.app.domain.model.Animal
 import juniar.nicolas.fauna.`in`.app.presentation.components.sprite.AnimalSpriteBadge
+import juniar.nicolas.fauna.`in`.app.presentation.i18n.LocalFaunaStrings
 import juniar.nicolas.fauna.`in`.app.presentation.theme.ScientificNameStyle
 
 @Composable
@@ -39,6 +40,7 @@ fun AnimalCard(
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val strings = LocalFaunaStrings.current
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -124,7 +126,7 @@ fun AnimalCard(
             ) {
                 Icon(
                     imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                    contentDescription = if (isBookmarked) "Remove from saved" else "Save species",
+                    contentDescription = if (isBookmarked) strings.removeBookmark else strings.saveSpecies,
                     tint = if (isBookmarked) {
                         MaterialTheme.colorScheme.primary
                     } else {
