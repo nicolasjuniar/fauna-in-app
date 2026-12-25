@@ -3,18 +3,24 @@ package juniar.nicolas.fauna.`in`.app.di
 import android.content.Context
 import juniar.nicolas.fauna.`in`.app.data.database.FaunaDatabaseHelper
 import juniar.nicolas.fauna.`in`.app.data.datasource.BookmarkLocalDataSource
+import juniar.nicolas.fauna.`in`.app.data.datasource.DiscoveryLocalDataSource
 import juniar.nicolas.fauna.`in`.app.data.datasource.FaunaLocalDataSource
 import juniar.nicolas.fauna.`in`.app.data.datasource.SqliteBookmarkLocalDataSource
+import juniar.nicolas.fauna.`in`.app.data.datasource.SqliteDiscoveryLocalDataSource
 import juniar.nicolas.fauna.`in`.app.data.datasource.SqliteFaunaLocalDataSource
 import juniar.nicolas.fauna.`in`.app.data.repository.BookmarkRepositoryImpl
+import juniar.nicolas.fauna.`in`.app.data.repository.DiscoveryRepositoryImpl
 import juniar.nicolas.fauna.`in`.app.data.repository.FaunaRepositoryImpl
 import juniar.nicolas.fauna.`in`.app.domain.repository.BookmarkRepository
+import juniar.nicolas.fauna.`in`.app.domain.repository.DiscoveryRepository
 import juniar.nicolas.fauna.`in`.app.domain.repository.FaunaRepository
 import juniar.nicolas.fauna.`in`.app.domain.usecase.GetAnimalDetailUseCase
 import juniar.nicolas.fauna.`in`.app.domain.usecase.GetAnimalListUseCase
 import juniar.nicolas.fauna.`in`.app.domain.usecase.GetBookmarksUseCase
+import juniar.nicolas.fauna.`in`.app.domain.usecase.GetEncyclopediaInsightsUseCase
 import juniar.nicolas.fauna.`in`.app.domain.usecase.GetEncyclopediaOverviewUseCase
 import juniar.nicolas.fauna.`in`.app.domain.usecase.GetTaxonomyChildrenUseCase
+import juniar.nicolas.fauna.`in`.app.domain.usecase.MarkSpeciesDiscoveredUseCase
 import juniar.nicolas.fauna.`in`.app.domain.usecase.ToggleBookmarkUseCase
 
 class AppContainer(context: Context) {
@@ -31,6 +37,10 @@ class AppContainer(context: Context) {
         SqliteBookmarkLocalDataSource(databaseHelper)
     }
 
+    private val discoveryLocalDataSource: DiscoveryLocalDataSource by lazy {
+        SqliteDiscoveryLocalDataSource(databaseHelper)
+    }
+
     val faunaRepository: FaunaRepository by lazy {
         FaunaRepositoryImpl(faunaLocalDataSource)
     }
@@ -39,11 +49,27 @@ class AppContainer(context: Context) {
         BookmarkRepositoryImpl(bookmarkLocalDataSource)
     }
 
+    val discoveryRepository: DiscoveryRepository by lazy {
+        DiscoveryRepositoryImpl(discoveryLocalDataSource)
+    }
+
     val getEncyclopediaOverviewUseCase: GetEncyclopediaOverviewUseCase by lazy {
         GetEncyclopediaOverviewUseCase(
             faunaRepository = faunaRepository,
             bookmarkRepository = bookmarkRepository,
         )
+    }
+
+    val getEncyclopediaInsightsUseCase: GetEncyclopediaInsightsUseCase by lazy {
+        GetEncyclopediaInsightsUseCase(
+            faunaRepository = faunaRepository,
+            bookmarkRepository = bookmarkRepository,
+            discoveryRepository = discoveryRepository,
+        )
+    }
+
+    val markSpeciesDiscoveredUseCase: MarkSpeciesDiscoveredUseCase by lazy {
+        MarkSpeciesDiscoveredUseCase(discoveryRepository = discoveryRepository)
     }
 
     val getTaxonomyChildrenUseCase: GetTaxonomyChildrenUseCase by lazy {

@@ -35,15 +35,17 @@ app/src/main/java/juniar/nicolas/fauna/in/app/
         ├── taxonomy/                 # Interactive taxonomic tree browser with breadcrumbs
         ├── search/                   # Search across common/scientific names, taxa, regions & habitats
         ├── saved/                    # Persistent bookmarked collection with Undo snackbar
+        ├── stats/                    # Reading progress, IUCN breakdown & phylum insights
         └── detail/                   # Full profile + interactive 7-rank taxonomic classification table
 ```
 
 ## Pre-Seeded SQLite Database
 
-On first launch, `FaunaDatabaseHelper` (`DATABASE_VERSION = 2`) creates `fauna_encyclopedia.db` with foreign keys and indexes and seeds:
+On first launch, `FaunaDatabaseHelper` (`DATABASE_VERSION = 3`) creates `fauna_encyclopedia.db` with foreign keys, indexes, and **non-destructive upgrades** (`UPDATE` + `INSERT IGNORE` so user `bookmarks` and `discovered_species` are never wiped on catalog updates):
 - **`animals`** table with **213 species** spanning **9 Phyla** (`Chordata`, `Arthropoda`, `Mollusca`, `Cnidaria`, `Echinodermata`, `Porifera`, `Annelida`, `Ctenophora`, `Platyhelminthes`), **29 Classes**, **100 Orders**, and **171 Families**
 - **`animal_fun_facts`** relational table linked to `animals(id)` (`ON DELETE CASCADE`)
-- **`bookmarks`** table pre-populated with 6 starter favorites so every tab has rich content immediately on launch
+- **`bookmarks`** table pre-populated with 6 starter favorites on fresh install only
+- **`discovered_species`** table tracking species whose profile has been opened for the **Stats & Progress** tab
 
 ## Pixel-Art Species Sprites
 

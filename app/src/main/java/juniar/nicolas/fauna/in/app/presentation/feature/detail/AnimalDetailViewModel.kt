@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import juniar.nicolas.fauna.`in`.app.domain.model.TaxonomyRank
 import juniar.nicolas.fauna.`in`.app.domain.usecase.GetAnimalDetailUseCase
+import juniar.nicolas.fauna.`in`.app.domain.usecase.MarkSpeciesDiscoveredUseCase
 import juniar.nicolas.fauna.`in`.app.domain.usecase.ToggleBookmarkUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,7 @@ class AnimalDetailViewModel(
     private val animalId: String,
     getAnimalDetailUseCase: GetAnimalDetailUseCase,
     private val toggleBookmarkUseCase: ToggleBookmarkUseCase,
+    private val markSpeciesDiscoveredUseCase: MarkSpeciesDiscoveredUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AnimalDetailUiState())
@@ -31,6 +33,11 @@ class AnimalDetailViewModel(
     init {
         getAnimalDetailUseCase(animalId)
             .onEach { detail ->
+                if (detail != null) {
+                    viewModelScope.launch {
+                        markSpeciesDiscoveredUseCase(detail.animal.id)
+                    }
+                }
                 _uiState.update {
                     it.copy(
                         isLoading = false,

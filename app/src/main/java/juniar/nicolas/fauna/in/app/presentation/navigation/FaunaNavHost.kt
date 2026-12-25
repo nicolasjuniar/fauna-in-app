@@ -32,6 +32,8 @@ import juniar.nicolas.fauna.`in`.app.presentation.feature.saved.SavedRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.saved.SavedViewModel
 import juniar.nicolas.fauna.`in`.app.presentation.feature.search.SearchRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.search.SearchViewModel
+import juniar.nicolas.fauna.`in`.app.presentation.feature.stats.StatsRoute
+import juniar.nicolas.fauna.`in`.app.presentation.feature.stats.StatsViewModel
 import juniar.nicolas.fauna.`in`.app.presentation.feature.taxonomy.TaxonomyRoute
 import juniar.nicolas.fauna.`in`.app.presentation.feature.taxonomy.TaxonomyUiEvent
 import juniar.nicolas.fauna.`in`.app.presentation.feature.taxonomy.TaxonomyViewModel
@@ -200,6 +202,33 @@ fun FaunaApp(
                 )
             }
 
+            composable(FaunaDestination.Stats.route) {
+                val statsViewModel: StatsViewModel = viewModel(
+                    factory = remember(appContainer) {
+                        viewModelFactory {
+                            StatsViewModel(
+                                getEncyclopediaInsightsUseCase = appContainer.getEncyclopediaInsightsUseCase,
+                                markSpeciesDiscoveredUseCase = appContainer.markSpeciesDiscoveredUseCase,
+                            )
+                        }
+                    },
+                )
+                StatsRoute(
+                    viewModel = statsViewModel,
+                    onNavigateToTaxonomy = { phylum, animalClass ->
+                        val path = buildList {
+                            add(TaxonomySelection(TaxonomyRank.KINGDOM, "Animalia"))
+                            add(TaxonomySelection(TaxonomyRank.PHYLUM, phylum))
+                            if (!animalClass.isNullOrBlank()) {
+                                add(TaxonomySelection(TaxonomyRank.CLASS, animalClass))
+                            }
+                        }
+                        taxonomyViewModel.onEvent(TaxonomyUiEvent.OnJumpToPath(path))
+                        navigateToTab(FaunaDestination.Taxonomy.route)
+                    },
+                )
+            }
+
             composable(
                 route = FaunaDestination.Detail.route,
                 arguments = listOf(
@@ -217,6 +246,7 @@ fun FaunaApp(
                                 animalId = animalId,
                                 getAnimalDetailUseCase = appContainer.getAnimalDetailUseCase,
                                 toggleBookmarkUseCase = appContainer.toggleBookmarkUseCase,
+                                markSpeciesDiscoveredUseCase = appContainer.markSpeciesDiscoveredUseCase,
                             )
                         }
                     },

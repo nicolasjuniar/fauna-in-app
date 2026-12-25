@@ -2,7 +2,7 @@ package juniar.nicolas.fauna.`in`.app.data.database
 
 object FaunaDatabaseContract {
     const val DATABASE_NAME = "fauna_encyclopedia.db"
-    const val DATABASE_VERSION = 2
+    const val DATABASE_VERSION = 3
 
     object Animals {
         const val TABLE = "animals"
@@ -92,9 +92,23 @@ object FaunaDatabaseContract {
         const val COL_CREATED_AT = "created_at"
 
         val CREATE_TABLE = """
-            CREATE TABLE $TABLE (
+            CREATE TABLE IF NOT EXISTS $TABLE (
                 $COL_ANIMAL_ID TEXT PRIMARY KEY NOT NULL,
                 $COL_CREATED_AT INTEGER NOT NULL,
+                FOREIGN KEY ($COL_ANIMAL_ID) REFERENCES ${Animals.TABLE}(${Animals.COL_ID}) ON DELETE CASCADE
+            )
+        """.trimIndent()
+    }
+
+    object DiscoveredSpecies {
+        const val TABLE = "discovered_species"
+        const val COL_ANIMAL_ID = "animal_id"
+        const val COL_DISCOVERED_AT = "discovered_at"
+
+        val CREATE_TABLE = """
+            CREATE TABLE IF NOT EXISTS $TABLE (
+                $COL_ANIMAL_ID TEXT PRIMARY KEY NOT NULL,
+                $COL_DISCOVERED_AT INTEGER NOT NULL,
                 FOREIGN KEY ($COL_ANIMAL_ID) REFERENCES ${Animals.TABLE}(${Animals.COL_ID}) ON DELETE CASCADE
             )
         """.trimIndent()

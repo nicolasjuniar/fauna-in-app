@@ -2,6 +2,7 @@ package juniar.nicolas.fauna.`in`.app.presentation.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Search
@@ -12,6 +13,7 @@ sealed class FaunaDestination(val route: String) {
     data object Taxonomy : FaunaDestination("taxonomy")
     data object Search : FaunaDestination("search")
     data object Saved : FaunaDestination("saved")
+    data object Stats : FaunaDestination("stats")
     data object Detail : FaunaDestination("detail/{animalId}") {
         const val ARG_ANIMAL_ID = "animalId"
         fun createRoute(animalId: String): String = "detail/$animalId"
@@ -42,5 +44,10 @@ enum class BottomNavTab(
         route = FaunaDestination.Saved.route,
         label = "Saved",
         icon = Icons.Rounded.Bookmark,
+    ),
+    STATS(
+        route = FaunaDestination.Stats.route,
+        label = "Stats",
+        icon = Icons.Rounded.BarChart,
     ),
 }

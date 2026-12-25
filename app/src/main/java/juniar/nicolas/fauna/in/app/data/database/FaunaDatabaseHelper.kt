@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import juniar.nicolas.fauna.`in`.app.data.database.FaunaDatabaseContract.Animals
 import juniar.nicolas.fauna.`in`.app.data.database.FaunaDatabaseContract.Bookmarks
+import juniar.nicolas.fauna.`in`.app.data.database.FaunaDatabaseContract.DiscoveredSpecies
 import juniar.nicolas.fauna.`in`.app.data.database.FaunaDatabaseContract.FunFacts
 import juniar.nicolas.fauna.`in`.app.data.database.seed.FaunaSeedData
 import juniar.nicolas.fauna.`in`.app.data.dto.AnimalDto
@@ -25,29 +26,39 @@ class FaunaDatabaseHelper(
     }
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(Animals.CREATE_TABLE)
-        Animals.CREATE_INDEXES.forEach(db::execSQL)
-        db.execSQL(FunFacts.CREATE_TABLE)
-        db.execSQL(FunFacts.CREATE_INDEX)
-        db.execSQL(Bookmarks.CREATE_TABLE)
-
-        seedDatabase(db, FaunaSeedData.allAnimals, FaunaSeedData.starterBookmarkIds)
+        createSchemaIfMissing(db)
+        upsertAnimalsAndFacts(db, FaunaSeedData.allAnimals)
+        seedStarterBookmarks(db, FaunaSeedData.allAnimals, FaunaSeedData.starterBookmarkIds)
     }
 
+    /**
+     * Non-destructive migration:
+     * - Ensures new tables/indexes exist (e.g., `discovered_species` added in v3).
+     * - Upserts catalog rows using UPDATE + INSERT IGNORE so foreign-key `ON DELETE CASCADE`
+     *   never wipes existing user `bookmarks` or `discovered_species`.
+     * - Removes only catalog species that no longer exist in the seed.
+     */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS ${Bookmarks.TABLE}")
-        db.execSQL("DROP TABLE IF EXISTS ${FunFacts.TABLE}")
-        db.execSQL("DROP TABLE IF EXISTS ${Animals.TABLE}")
-        onCreate(db)
+        createSchemaIfMissing(db)
+        upsertAnimalsAndFacts(db, FaunaSeedData.allAnimals)
     }
 
-    private fun seedDatabase(
+    private fun createSchemaIfMissing(db: SQLiteDatabase) {
+        db.execSQL(Animals.CREATE_TABLE.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS "))
+        Animals.CREATE_INDEXES.forEach { sql ->
+            db.execSQL(sql.replace("CREATE INDEX ", "CREATE INDEX IF NOT EXISTS "))
+        }
+        db.execSQL(FunFacts.CREATE_TABLE.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS "))
+        db.execSQL(FunFacts.CREATE_INDEX.replace("CREATE INDEX ", "CREATE INDEX IF NOT EXISTS "))
+        db.execSQL(Bookmarks.CREATE_TABLE)
+        db.execSQL(DiscoveredSpecies.CREATE_TABLE)
+    }
+
+    private fun upsertAnimalsAndFacts(
         db: SQLiteDatabase,
         animals: List<AnimalDto>,
-        starterBookmarkIds: List<String>,
     ) {
         val validIds = animals.mapTo(hashSetOf()) { it.id }
-        val now = System.currentTimeMillis()
 
         db.beginTransaction()
         try {
@@ -56,7 +67,6 @@ class FaunaDatabaseHelper(
 
             animals.forEach { animal ->
                 animalValues.clear()
-                animalValues.put(Animals.COL_ID, animal.id)
                 animalValues.put(Animals.COL_COMMON_NAME, animal.commonName)
                 animalValues.put(Animals.COL_SCIENTIFIC_NAME, animal.scientificName)
                 animalValues.put(Animals.COL_KINGDOM, animal.kingdom)
@@ -77,8 +87,30 @@ class FaunaDatabaseHelper(
                 animalValues.put(Animals.COL_DESCRIPTION, animal.description)
                 animalValues.put(Animals.COL_ACCENT_HEX, animal.accentHex)
                 animalValues.put(Animals.COL_ICON_KEY, animal.iconKey)
-                db.insertOrThrow(Animals.TABLE, null, animalValues)
 
+                // UPDATE existing row first so we never trigger ON DELETE CASCADE on child tables.
+                val updated = db.update(
+                    Animals.TABLE,
+                    animalValues,
+                    "${Animals.COL_ID} = ?",
+                    arrayOf(animal.id),
+                )
+                if (updated == 0) {
+                    animalValues.put(Animals.COL_ID, animal.id)
+                    db.insertWithOnConflict(
+                        Animals.TABLE,
+                        null,
+                        animalValues,
+                        SQLiteDatabase.CONFLICT_IGNORE,
+                    )
+                }
+
+                // Refresh fun facts safely for this species.
+                db.delete(
+                    FunFacts.TABLE,
+                    "${FunFacts.COL_ANIMAL_ID} = ?",
+                    arrayOf(animal.id),
+                )
                 animal.funFacts.forEachIndexed { index, fact ->
                     factValues.clear()
                     factValues.put(FunFacts.COL_ANIMAL_ID, animal.id)
@@ -88,7 +120,41 @@ class FaunaDatabaseHelper(
                 }
             }
 
-            val bookmarkValues = ContentValues()
+            // Prune any obsolete catalog species no longer in the seed (and their orphan rows cascade cleanly).
+            val existingIds = mutableListOf<String>()
+            db.rawQuery("SELECT ${Animals.COL_ID} FROM ${Animals.TABLE}", null).use { cursor ->
+                val idx = cursor.getColumnIndexOrThrow(Animals.COL_ID)
+                while (cursor.moveToNext()) {
+                    existingIds.add(cursor.getString(idx))
+                }
+            }
+            existingIds
+                .filterNot { it in validIds }
+                .forEach { obsoleteId ->
+                    db.delete(
+                        Animals.TABLE,
+                        "${Animals.COL_ID} = ?",
+                        arrayOf(obsoleteId),
+                    )
+                }
+
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun seedStarterBookmarks(
+        db: SQLiteDatabase,
+        animals: List<AnimalDto>,
+        starterBookmarkIds: List<String>,
+    ) {
+        val validIds = animals.mapTo(hashSetOf()) { it.id }
+        val now = System.currentTimeMillis()
+        val bookmarkValues = ContentValues()
+
+        db.beginTransaction()
+        try {
             starterBookmarkIds
                 .filter { it in validIds }
                 .forEachIndexed { idx, animalId ->
@@ -102,7 +168,6 @@ class FaunaDatabaseHelper(
                         SQLiteDatabase.CONFLICT_IGNORE,
                     )
                 }
-
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
